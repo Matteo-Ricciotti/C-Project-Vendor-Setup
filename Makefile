@@ -7,7 +7,7 @@
 # make release                # Release without sanitizers, hardened (build-release/)
 # make check                  # format check + build with Clang and GCC, warnings as errors
 # make format                 # clang-format -i on src/ and include/
-# make tidy                   # clang-tidy on src/ and include/
+# make tidy                   # clang-tidy on all .c and .h in src/ and include/
 # make clean                  # remove object files
 # make distclean              # delete all build-* directories
 # make help                   # list targets and variables
@@ -53,9 +53,12 @@ format:
 format-check:
 	find $(SRC_DIRS) \( -name '*.c' -o -name '*.h' \) -print0 | xargs -0 -r clang-format --dry-run --Werror
 
-# Headers are checked through the .c files that include them (HeaderFilterRegex).
+# .c files use their compile_commands.json entry. Headers aren't in it, so they are passed
+# directly as C headers (-xc-header); clang-tidy borrows flags from a neighbouring .c entry.
+# This also covers headers that no .c file includes yet.
 tidy: configure
-	find src -name '*.c' -print0 | xargs -0 -r clang-tidy -p $(BUILD)
+	find $(SRC_DIRS) -name '*.c' -print0 | xargs -0 -r clang-tidy -p $(BUILD)
+	find $(SRC_DIRS) -name '*.h' -print0 | xargs -0 -r clang-tidy -p $(BUILD) --extra-arg-before=-xc-header
 
 # Pre-commit: format check + -Werror build with both compilers.
 # WERROR is reset to OFF by the next plain `make`, at the cost of one rebuild.

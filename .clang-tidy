@@ -18,8 +18,8 @@ Checks: >
   readability-redundant-control-flow,
   readability-redundant-declaration,
   readability-uppercase-literal-suffix
-# Also report issues in our headers, not just in .c files.
-HeaderFilterRegex: 'include/.*'
+# Also report issues in our headers (src/ and include/), not just in .c files.
+HeaderFilterRegex: '(src|include)/.*'
 CheckOptions:
   # Above this, split the function.
   readability-function-cognitive-complexity.Threshold: 25
