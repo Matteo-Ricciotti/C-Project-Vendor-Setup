@@ -4,11 +4,12 @@
     {
       "type": "lldb",
       "request": "launch",
-      "name": "Debug myprogram",
-      "program": "${workspaceFolder}/build-clang/myprogram",
+      "name": "Debug program",
+      "program": "${command:cmake.launchTargetPath}",
       "args": [],
-      "cwd": "${workspaceFolder}",
-      "preLaunchTask": "build"
+      // LeakSanitizer cannot run under a debugger (ptrace): turn it off here only.
+      "env": { "ASAN_OPTIONS": "detect_leaks=0" },
+      "cwd": "${workspaceFolder}"
     }
   ]
 }

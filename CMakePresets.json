@@ -1,40 +1,45 @@
 {
-  "version": 3,
+  "version": 6,
   "configurePresets": [
     {
-      "name": "clang",
+      "name": "base",
+      "hidden": true,
       "generator": "Ninja",
-      "binaryDir": "${sourceDir}/build-clang",
-      "cacheVariables": {
-        "CMAKE_C_COMPILER": "clang",
-        "CMAKE_BUILD_TYPE": "Debug",
-        "SANITIZE": "ON"
-      }
+      "binaryDir": "${sourceDir}/build/${presetName}"
     },
     {
-      "name": "gcc",
-      "generator": "Ninja",
-      "binaryDir": "${sourceDir}/build-gcc",
-      "cacheVariables": {
-        "CMAKE_C_COMPILER": "gcc",
-        "CMAKE_BUILD_TYPE": "Debug",
-        "SANITIZE": "ON"
-      }
+      "name": "dev",
+      "inherits": "base",
+      "cacheVariables": { "CMAKE_C_COMPILER": "clang", "CMAKE_BUILD_TYPE": "Debug", "SANITIZE": "ON" }
+    },
+    {
+      "name": "check",
+      "inherits": "dev",
+      "cacheVariables": { "WERROR": "ON" }
+    },
+    {
+      "name": "check-gcc",
+      "inherits": "check",
+      "cacheVariables": { "CMAKE_C_COMPILER": "gcc" }
     },
     {
       "name": "release",
-      "generator": "Ninja",
-      "binaryDir": "${sourceDir}/build-release",
-      "cacheVariables": {
-        "CMAKE_C_COMPILER": "clang",
-        "CMAKE_BUILD_TYPE": "Release",
-        "SANITIZE": "OFF"
-      }
+      "inherits": "base",
+      "cacheVariables": { "CMAKE_C_COMPILER": "clang", "CMAKE_BUILD_TYPE": "Release" }
     }
   ],
   "buildPresets": [
-    { "name": "clang", "configurePreset": "clang" },
-    { "name": "gcc", "configurePreset": "gcc" },
-    { "name": "release", "configurePreset": "release" }
+    { "name": "dev", "configurePreset": "dev" },
+    { "name": "release", "configurePreset": "release" },
+    { "name": "run", "configurePreset": "dev", "targets": ["run"] },
+    { "name": "run-release", "configurePreset": "release", "targets": ["run"] },
+    { "name": "check", "configurePreset": "check", "targets": ["all", "format-check", "tidy"] },
+    { "name": "check-gcc", "configurePreset": "check-gcc" }
+  ],
+  "workflowPresets": [
+    { "name": "run", "steps": [ { "type": "configure", "name": "dev" }, { "type": "build", "name": "run" } ] },
+    { "name": "run-release", "steps": [ { "type": "configure", "name": "release" }, { "type": "build", "name": "run-release" } ] },
+    { "name": "check", "steps": [ { "type": "configure", "name": "check" }, { "type": "build", "name": "check" } ] },
+    { "name": "check-gcc", "steps": [ { "type": "configure", "name": "check-gcc" }, { "type": "build", "name": "check-gcc" } ] }
   ]
 }

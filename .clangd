@@ -1,6 +1,6 @@
 # Read flags from the Clang build: no compile_commands.json symlink needed.
 CompileFlags:
-  CompilationDatabase: build-clang
+  CompilationDatabase: build/dev
 ---
 # Vendored code: no diagnostics, we don't fix upstream warnings.
 If:
